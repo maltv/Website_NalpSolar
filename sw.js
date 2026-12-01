@@ -1,5 +1,5 @@
 'use strict';
-var CACHE = 'nalpsolar-v235';
+var CACHE = 'nalpsolar-v236';
 var PRECACHE = [
   './index.html',
   // Webapp-Manifest + Icons des Portals (22.09.2026, Tools\Portal_Icons_Bauen.py) und die
@@ -207,6 +207,10 @@ self.addEventListener('fetch', function(e) {
   // Videos (pfahl-lage.html Erklärvideo, 29.09.2026): nie über den Service Worker – der Player holt Range-Stücke (206),
   // die sich nicht cachen lassen, und ein ganzes MP4 im Offline-Cache wäre nur Ballast.
   if (/\.mp4(\?|$)/.test(url)) return;
+
+  // Erklärvideo Bauprogramm 2027 (bauprogramm-video.html, 01.12.2026): verschlüsselte Kapitel (.bin, je ~5-15 MB) nie über
+  // den Service Worker – die Seite entschlüsselt selbst, ein Offline-Cache wäre nur Ballast.
+  if (url.indexOf('/uploads/bp2027/video/') !== -1) return;
 
   // External map tiles/images: network first, fall back to cache (offline)
   if (isExternal) {
