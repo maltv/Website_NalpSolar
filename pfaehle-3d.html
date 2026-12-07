@@ -79,10 +79,10 @@
 <div id="liste"></div>
 <script>
 (function () {
-  const V = '2612071935';
-  const FARBE = { offen: '#ffd400', sofort: '#1c7ed6', piste: '#1f9d55', express: '#e8590c', bestellt: '#9c36b5', gebohrt: '#9aa3ad' };
+  const V = '2612071947';
+  const FARBE = { offen: '#ffd400', sofort: '#1c7ed6', piste: '#1f9d55', express: '#e8590c', bestellt: '#9c36b5', regulaer: '#74c0fc', gebohrt: '#9aa3ad' };
   const WAHL = [['sofort', 'sofort bohren'], ['piste', 'durch Piste'], ['express', 'vordef./Express']];
-  const offenP = p => (p.st === 'PLANNED' || p.st === 'STAKED') && !p.ps;
+  const offenP = p => (p.st === 'PLANNED' || p.st === 'STAKED') && !p.ps && !p.rg;
   let D, E = {}, modus = 'heute', beide = false, tisch = null, sel = null, nurPiste = true;
   const lade = document.getElementById('lade');
 
@@ -162,6 +162,7 @@
   function zustand(p) {
     if (!(p.st === 'PLANNED' || p.st === 'STAKED')) return 'gebohrt';
     if (p.ps) return 'bestellt';
+    if (p.rg) return 'regulaer';
     return (E[p.id] && E[p.id].e) || 'offen';
   }
   function achse(p, t) { return [p.s[0] + t * p.u[0], p.s[1] + t * p.u[1], p.s[2] + t * p.u[2]]; }
@@ -233,11 +234,11 @@
     for (const p of t.p) {
       const z = zustand(p), d = document.createElement('div');
       d.className = 'pf' + (p.id === sel ? ' sel' : '');
-      const stt = z === 'gebohrt' ? 'gebohrt' + (p.gb ? ' ' + p.gb.split('-').reverse().join('.') : '') : z === 'bestellt' ? 'Passstück bestellt (Batch ' + p.ps + ')' : (p.st === 'STAKED' ? 'abgesteckt' : 'nicht gebohrt');
+      const stt = z === 'gebohrt' ? 'gebohrt' + (p.gb ? ' ' + p.gb.split('-').reverse().join('.') : '') : z === 'bestellt' ? 'Passstück bestellt (Batch ' + p.ps + ')' : z === 'regulaer' ? p.vg : (p.st === 'STAKED' ? 'abgesteckt' : 'nicht gebohrt');
       d.innerHTML = '<div class="kopf"><span class="punkt" style="background:' + FARBE[z] + '"></span>' + p.id +
         ' <span class="st">' + stt + ' · Achse ' + (p.l === 'S1' || p.l === 'S4' ? 'lotrecht' : p.q) + '</span></div>' +
         '<div class="zahl">' + pfahlText(p) + (p.v ? '<br><span class="vs">Vorschlag: ' + p.vg + '</span>' : '') + '</div>';
-      if (z !== 'gebohrt' && z !== 'bestellt') {
+      if (z !== 'gebohrt' && z !== 'bestellt' && z !== 'regulaer') {
         const w = document.createElement('div'); w.className = 'wahl';
         for (const [e, txt] of WAHL) {
           const b = document.createElement('button'); b.textContent = txt; b.className = e + (z === e ? ' an' : '') + (p.v === e ? ' vor' : '');
@@ -311,7 +312,7 @@
       if (t.piste !== gruppe) { gruppe = t.piste; h += '<h3>' + gruppe + '</h3>'; }
       const op = t.p.filter(offenP), ent = op.filter(p => E[p.id]).length, bst = t.p.filter(p => p.ps).length;
       h += '<div class="zeile" data-k="' + t.k + '"><span>Tisch ' + t.k + ' <span class="r">' + t.b + '</span></span><span class="r">' +
-        (op.length ? ent + '/' + op.length + ' entschieden · bis ' + t.dmax.toFixed(2) + ' m' : bst ? 'Passstücke bestellt' : 'alle gebohrt') + '</span></div>';
+        (op.length ? ent + '/' + op.length + ' entschieden · bis ' + t.dmax.toFixed(2) + ' m' : bst ? 'Passstücke bestellt' : t.p.some(p => p.rg) ? 'regulär nach Rückbau' : 'alle gebohrt') + '</span></div>';
     }
     liste.innerHTML = h;
     document.getElementById('nurp').onchange = ev => { nurPiste = ev.target.checked; listeZeigen(); };
@@ -331,7 +332,7 @@
       ' · Pfähle und Stand aus Nalpi ' + D.stand.nalpi + '. Bergpfähle S2/S3 als Achse 60° vom Talpfahl weg (ILF-Vektorlinien bzw. dieselbe Regel ' +
       'aus den Nalpi-Punkten), Talpfähle S1/S4 lotrecht. Weisse Kugel = Achse trifft Gelände heute, blaue = Urgelände. ' +
       'Farben: <b style="color:#b38f00">gelb offen</b> · <b style="color:#1c7ed6">blau sofort bohren</b> · <b style="color:#1f9d55">grün durch Piste</b> · ' +
-      '<b style="color:#e8590c">orange vordefinieren/Expressbatch</b> · <b style="color:#9c36b5">violett Passstück schon bestellt</b> · grau gebohrt. ' +
+      '<b style="color:#e8590c">orange vordefinieren/Expressbatch</b> · <b style="color:#9c36b5">violett Passstück schon bestellt</b> · <b style="color:#4dabf7">hellblau regulär nach Rückbau (Piste B ab B_9)</b> · grau gebohrt. ' +
       'Vorschlag (gestrichelter Knopf) aus heute − Urgelände am Pfahl: bis ±' + (D.piste_ab * 100).toFixed(0) + ' cm sofort bohren · bis +' + D.dick.toFixed(2) +
       ' m durch Piste · dicker = Expressbatch · tiefer als −' + (D.piste_ab * 100).toFixed(0) + ' cm (Abtrag) = vordefinieren. Die ' + D.dick.toFixed(2) + '-m-Grenze ist ein Vorschlag. ' +
       'Nochmals tippen = Entscheid zurücknehmen. Höhen LN02. <a href="#" id="alle">Alle Tische zeigen</a>';
