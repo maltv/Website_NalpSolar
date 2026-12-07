@@ -169,11 +169,7 @@ const D = {"pisten":[{"name":"Piste B","kurz":"B","art":"arbeitsstand","status":
       .then(s => new Response(s).arrayBuffer()).then(b => { H = new Int16Array(b); })
       .catch(e => { Hfehler = 'Höhen nicht geladen (' + e.message + ')'; });
   };
-  document.getElementById('zu3d').onclick = ev => {
-    ev.preventDefault();
-    const [e, n] = lv(map.getCenter());
-    location.href = 'pfaehle-3d.html?e=' + e.toFixed(1) + '&n=' + n.toFixed(1);
-  };
+  // «3D Pfähle ›» öffnet die Übersicht (Piste wählen, dann systematisch Tisch für Tisch) – nicht den Kartenmittelpunkt
   function lv(ll) {
     const u = (ll.lng - D.poly.lon0) * 1e3, v = (ll.lat - D.poly.lat0) * 1e3, a = [1, u, v, u * u, u * v, v * v];
     const s = k => k.reduce((x, c, i) => x + c * a[i], 0);

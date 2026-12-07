@@ -52,17 +52,44 @@
   .pf .vs { color: #1c2430; font-style: italic; }
   #zaehler button { flex: none; }
   .hinweis { font-size: 12px; color: #5b6573; margin: 8px 2px; line-height: 1.4; }
-  #liste { position: fixed; inset: 53px 0 0 0; z-index: 30; background: #fff; overflow-y: auto; padding: 10px 12px 30px; display: none; }
-  #liste.an { display: block; }
-  #liste h3 { margin: 14px 0 6px; font-size: 15px; }
-  #liste .zeile { display: flex; justify-content: space-between; gap: 8px; padding: 9px 4px; border-bottom: 1px solid #eef1f4; font-size: 14px; cursor: pointer; }
-  #liste .zeile .r { color: #5b6573; white-space: nowrap; }
+  #mini { position: fixed; left: 10px; bottom: calc(42vh + 60px); z-index: 15; width: 116px; height: 116px; background: rgba(255,255,255,.9);
+          border-radius: 10px; box-shadow: 0 1px 5px rgba(0,0,0,.35); cursor: pointer; }
+  #ueb { position: fixed; inset: 53px 0 0 0; z-index: 30; background: #fff; overflow-y: auto; padding: 10px 12px 40px; display: none; }
+  #ueb.an { display: block; }
+  #ueb .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  #ueb .tabs button { flex: 1; min-width: 92px; border: 1px solid #c9d1d9; background: #f5f7f9; border-radius: 10px; padding: 9px 6px; font-size: 15px;
+                      font-weight: 700; color: #1c2430; }
+  #ueb .tabs button small { display: block; font-weight: 400; font-size: 12px; color: #5b6573; }
+  #ueb .tabs button.an { background: #1c2430; color: #fff; border-color: #1c2430; }
+  #ueb .tabs button.an small { color: #dfe6ec; }
+  #ueb .fort { margin: 10px 2px 6px; font-size: 14px; }
+  #ueb .balken { height: 8px; background: #e9ecef; border-radius: 4px; overflow: hidden; margin: 0 2px 10px; }
+  #ueb .balken div { height: 100%; background: #2f9e44; }
+  #weiter { width: 100%; border: 0; border-radius: 12px; background: #d6001c; color: #fff; font-size: 17px; font-weight: 700; padding: 13px; }
+  #karte { display: block; width: 100%; aspect-ratio: 1 / 1; max-height: 62vh; background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 10px; margin-top: 10px; touch-action: manipulation; }
+  #ueb .kopfz { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0 2px 8px; }
+  #ueb .kopfz b { font-size: 16px; }
+  #ueb .kopfz button { border: 1px solid #c9d1d9; background: #fff; border-radius: 10px; padding: 7px 10px; font-size: 14px; color: #d6001c; font-weight: 700; }
+  #ueb .ber { display: flex; gap: 5px; flex-wrap: wrap; margin: 10px 0 0; }
+  #ueb .ber button { border: 1px solid #c9d1d9; background: #fff; border-radius: 14px; padding: 6px 10px; font-size: 13px; color: #1c2430; }
+  #ueb .ber button.an { background: #1c2430; border-color: #1c2430; color: #fff; }
+  #ueb .ber button.ok:not(.an) { border-color: #2f9e44; color: #2f9e44; }
+  #ueb h3 { cursor: pointer; }
+  #ueb .leg { font-size: 12px; color: #5b6573; margin: 6px 2px 10px; line-height: 1.5; }
+  #ueb .leg i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; vertical-align: -1px; margin-right: 3px; }
+  #ueb h3 { margin: 14px 0 4px; font-size: 14px; color: #5b6573; }
+  #ueb .zeile { display: flex; justify-content: space-between; gap: 8px; padding: 9px 4px; border-bottom: 1px solid #eef1f4; font-size: 14px; cursor: pointer; }
+  #ueb .zeile .r { color: #5b6573; white-space: nowrap; }
+  #ueb .zeile.fertig b { color: #2f9e44; }
+  #vor.fertig { background: #2f9e44; color: #fff; }
   #lade { position: fixed; top: 110px; left: 50%; transform: translateX(-50%); z-index: 15; background: rgba(28,36,48,.85); color: #fff; padding: 6px 12px;
           border-radius: 14px; font-size: 13px; display: none; }
   @media (min-width: 900px) {
+    #ueb { padding-left: max(12px, calc(50% - 400px)); padding-right: max(12px, calc(50% - 400px)); }
     #v3d, #labels { right: 380px; bottom: 0; }
+    #nav { right: 390px; }
     #panel { left: auto; width: 380px; top: 53px; height: auto; border-top: 0; border-left: 1px solid #c9d1d9; }
-    #wechsel { right: 390px; bottom: 14px; } #beide { bottom: 14px; }
+    #wechsel { right: 390px; bottom: 14px; } #beide { bottom: 14px; } #mini { bottom: 66px; width: 170px; height: 170px; }
   }
 </style>
 </head>
@@ -70,20 +97,21 @@
 <header><a href="gelaende-baupisten.html">‹ Gelände</a><b>Pfähle 3D – Baupisten</b></header>
 <div id="v3d"></div><div id="labels"></div>
 <div id="nav"><button id="zurueck" aria-label="vorheriger Tisch">◀</button><div class="tisch" id="tname">…</div>
-  <button id="vor" aria-label="nächster Tisch">▶</button><button id="lknopf">Liste</button></div>
+  <button id="vor" aria-label="nächster Tisch">▶</button><button id="ubknopf">Übersicht</button></div>
 <div id="lade">lädt …</div>
+<svg id="mini" aria-label="Lage – antippen für Übersicht"></svg>
 <button id="beide" class="k">Beide</button>
 <button id="wechsel">⇄ Urgelände</button>
 <div id="panel"><div id="zaehler"></div><div id="pfaehle"></div>
   <div class="hinweis" id="legende"></div></div>
-<div id="liste"></div>
+<div id="ueb"></div>
 <script>
 (function () {
-  const V = '2612071947';
+  const V = '2612072023';
   const FARBE = { offen: '#ffd400', sofort: '#1c7ed6', piste: '#1f9d55', express: '#e8590c', bestellt: '#9c36b5', regulaer: '#74c0fc', gebohrt: '#9aa3ad' };
   const WAHL = [['sofort', 'sofort bohren'], ['piste', 'durch Piste'], ['express', 'vordef./Express']];
   const offenP = p => (p.st === 'PLANNED' || p.st === 'STAKED') && !p.ps && !p.rg;
-  let D, E = {}, modus = 'heute', beide = false, tisch = null, sel = null, nurPiste = true;
+  let D, E = {}, modus = 'heute', beide = false, tisch = null, sel = null, auswahl = null;
   const lade = document.getElementById('lade');
 
   // ── 3D ──
@@ -202,6 +230,7 @@
   // ── Panel ──
   const fmt = (x, d = 2) => (Math.abs(x) < 0.005 ? '±' : x > 0 ? '+' : '−') + Math.abs(x).toFixed(d);
   function pfahlText(p) {
+    if (!(p.st === 'PLANNED' || p.st === 'STAKED')) return 'Schon gebohrt – hier nichts zu entscheiden.';
     if (p.zh === null || p.zu === null) return 'Kein Gelände am Pfahl (Rand des Modells).';
     const dh = p.zh - p.zu, vom = p.zh - p.s[2];
     let t = '<span class="gross">Heute ' + fmt(dh) + ' m</span> gegenüber Urgelände am Pfahl' +
@@ -229,7 +258,9 @@
   }
   function zeigen() {
     const t = tisch;
-    document.getElementById('tname').innerHTML = 'Tisch ' + t.k + ' <small>· ' + t.piste + (t.ef ? ' · EF' : '') + '</small>';
+    const r_ = reihe(), i_ = r_.indexOf(t);
+    document.getElementById('tname').innerHTML = 'Tisch ' + t.k + ' <small>· ' + (i_ >= 0 ? (i_ + 1) + '/' + r_.length + ' · ' : '') + (t.b || t.piste) + (t.ef ? ' · EF' : '') + '</small>';
+    document.getElementById('vor').classList.toggle('fertig', tischStand(t) === 'fertig');
     const box_ = document.getElementById('pfaehle'); box_.innerHTML = '';
     for (const p of t.p) {
       const z = zustand(p), d = document.createElement('div');
@@ -249,14 +280,15 @@
       d.onclick = () => { sel = p.id; zeigen(); pfaehleZeichnen(); blick(achse(p, p.th !== null ? p.th : 0), 9); };
       box_.appendChild(d);
     }
-    const alle = D.tische.flatMap(t => t.p).filter(offenP);
+    const alle = reihe().flatMap(t => t.p).filter(offenP);
     const n = { sofort: 0, piste: 0, express: 0 }; alle.forEach(p => { const z = zustand(p); if (n[z] !== undefined) n[z]++; });
     const ohne = t.p.filter(p => offenP(p) && p.v && !E[p.id]);
-    document.getElementById('zaehler').innerHTML = '<span>Entschieden ' + (n.sofort + n.piste + n.express) + ' von ' + alle.length +
+    document.getElementById('zaehler').innerHTML = '<span>' + auswahl + ': entschieden ' + (n.sofort + n.piste + n.express) + ' von ' + alle.length + ' Pfählen' +
       ' · sofort ' + n.sofort + ' · Piste ' + n.piste + ' · vordef./Express ' + n.express + '</span>' +
       (ohne.length ? '<button id="alleV" class="k" style="padding:5px 9px;font-size:13px">Vorschläge übernehmen (' + ohne.length + ')</button>' : '');
     if (ohne.length) document.getElementById('alleV').onclick = async () => { for (const p of ohne) await setzen(p, p.v); };
-    history.replaceState(null, '', '?tisch=' + encodeURIComponent(t.k));
+    history.replaceState(null, '', '?piste=' + encodeURIComponent(auswahl || t.piste) + '&tisch=' + encodeURIComponent(t.k));
+    mini();
   }
   function blick(ziel, dist) {
     const z = P3(...ziel);
@@ -264,8 +296,16 @@
     dir.normalize().multiplyScalar(dist);
     ctrl.target.copy(z); kam.position.copy(z.clone().add(dir));
   }
-  let nurPisteName = '';
-  function reihe() { return D.tische.filter(t => (!nurPisteName || t.piste === nurPisteName) && (!nurPiste || (t.offen > 0 && t.dmax > D.piste_ab))); }
+  // Arbeitsliste = Tische der gewählten Piste mit offenen, nicht bestellten Pfählen – in Bauabfolge (Bereich, entlang der Achse)
+  function reihe(pn) { pn = pn || auswahl; return D.tische.filter(t => t.piste === pn && t.offen > 0).sort((a, b) => a.o - b.o); }
+  function tischStand(t) {
+    const op = t.p.filter(offenP);
+    if (op.length) { const n = op.filter(p => E[p.id]).length; return n === op.length ? 'fertig' : n ? 'teil' : 'offen'; }
+    if (t.p.some(p => p.ps)) return 'bestellt';
+    if (t.p.some(p => p.rg)) return 'regulaer';
+    return 'gebohrt';
+  }
+  const TFARBE = { offen: '#ffd400', teil: '#ffe8a3', fertig: '#2f9e44', bestellt: '#cc5de8', regulaer: '#a5d8ff', gebohrt: '#ced4da' };
   async function waehle(t, kamera) {
     tisch = t; sel = null;
     // Stücke rund um den Tisch laden (± 30 m)
@@ -290,36 +330,136 @@
   }
   function schritt(d) {
     const r = reihe(); let i = r.indexOf(tisch);
+    if (!r.length) return uebersicht();
     if (i < 0) i = d > 0 ? -1 : 0;
     waehle(r[(i + d + r.length) % r.length], true);
   }
   document.getElementById('vor').onclick = () => schritt(1);
   document.getElementById('zurueck').onclick = () => schritt(-1);
 
-  // ── Liste ──
-  const liste = document.getElementById('liste');
-  document.getElementById('lknopf').onclick = () => {
-    if (liste.classList.toggle('an')) listeZeigen();
-  };
-  function listeZeigen() {
-    const namen = [...new Set(D.tische.map(t => t.piste))].sort();
-    let h = '<label style="font-size:14px"><input type="checkbox" id="nurp"' + (nurPiste ? ' checked' : '') +
-      '> nur Tische mit offenen Pfählen, an denen die Piste mehr als ' + (D.piste_ab * 100).toFixed(0) + ' cm ändert</label>' +
-      '<div style="margin-top:8px"><select id="pname" style="font-size:15px;padding:6px"><option value="">alle Pisten</option>' +
-      namen.map(n => '<option' + (n === nurPisteName ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></div>';
-    let gruppe = null;
-    for (const t of reihe()) {
-      if (t.piste !== gruppe) { gruppe = t.piste; h += '<h3>' + gruppe + '</h3>'; }
-      const op = t.p.filter(offenP), ent = op.filter(p => E[p.id]).length, bst = t.p.filter(p => p.ps).length;
-      h += '<div class="zeile" data-k="' + t.k + '"><span>Tisch ' + t.k + ' <span class="r">' + t.b + '</span></span><span class="r">' +
-        (op.length ? ent + '/' + op.length + ' entschieden · bis ' + t.dmax.toFixed(2) + ' m' : bst ? 'Passstücke bestellt' : t.p.some(p => p.rg) ? 'regulär nach Rückbau' : 'alle gebohrt') + '</span></div>';
+  // ── Karte (Übersicht + Minikarte): SVG-Koordinaten = (E − e0, −(N − n1)) = three.js (x, z) ──
+  const NS = 'http://www.w3.org/2000/svg';
+  function el(tag, at, eltern) { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (eltern) eltern.appendChild(e); return e; }
+  const pts = a => a.map(q => q[0].toFixed(1) + ',' + (-q[1]).toFixed(1)).join(' ');
+  function quad(t) { const o = ['S1', 'S2', 'S3', 'S4'].map(l => t.p.find(p => p.l === l)).filter(Boolean); return o.length >= 3 ? o.map(p => [p.s[0], p.s[1]]) : null; }
+  function zeichneKarte(svg, vb, opt) {
+    // vb in Metern; Strichbreiten und Schrift in Bildschirm-Pixeln (mpp = Meter pro Pixel)
+    svg.innerHTML = '';
+    svg.setAttribute('viewBox', vb.join(' '));
+    const r = svg.getBoundingClientRect(), mpp = Math.max(vb[2] / (r.width || 300), vb[3] / (r.height || 300));
+    const drin = (x, y) => x > vb[0] - 30 && x < vb[0] + vb[2] + 30 && y > vb[1] - 30 && y < vb[1] + vb[3] + 30;
+    for (const p of D.pisten) {
+      for (const f of (p.f || [])) el('polygon', { points: pts(f), fill: p.n === auswahl ? '#ead9c2' : '#eef0f2', stroke: '#b8a48c', 'stroke-width': 1 * mpp }, svg);
     }
-    liste.innerHTML = h;
-    document.getElementById('nurp').onchange = ev => { nurPiste = ev.target.checked; listeZeigen(); };
-    document.getElementById('pname').onchange = ev => { nurPisteName = ev.target.value; listeZeigen(); };
-    liste.querySelectorAll('.zeile').forEach(z => z.onclick = () => {
-      liste.classList.remove('an'); waehle(D.tische.find(t => t.k === z.dataset.k), true);
+    for (const p of D.pisten) {
+      for (const a of (p.a || [])) el('polyline', { points: pts(a), fill: 'none', stroke: p.n === auswahl ? '#d6001c' : '#c58b93',
+        'stroke-width': 2 * mpp, 'stroke-dasharray': (7 * mpp) + ' ' + (5 * mpp) }, svg);
+    }
+    const nummern = opt.nummern && mpp <= 0.5;
+    for (const t of D.tische) {
+      if (!drin(t.c[0], -t.c[1])) continue;
+      const q = quad(t); if (!q) continue;
+      const st = tischStand(t), arbeit = t.piste === auswahl && t.offen > 0, jetzt = t === tisch;
+      const g = el('polygon', { points: pts(q), fill: TFARBE[st], stroke: jetzt ? '#d6001c' : arbeit ? '#1c2430' : '#9aa3ad',
+        'stroke-width': (jetzt ? 3 : arbeit ? 1.2 : 0.5) * mpp, 'fill-opacity': arbeit || jetzt ? 1 : 0.55 }, svg);
+      if (opt.klick && arbeit) {
+        g.style.cursor = 'pointer'; g.addEventListener('click', () => { uebZu(); waehle(t, true); });
+        // grössere, unsichtbare Tippfläche (Handy)
+        const hit = el('circle', { cx: t.c[0], cy: -t.c[1], r: 14 * mpp, fill: 'transparent' }, svg);
+        hit.style.cursor = 'pointer'; hit.addEventListener('click', () => { uebZu(); waehle(t, true); });
+      }
+      if (nummern && (arbeit || jetzt)) {
+        const s = el('text', { x: t.c[0], y: -t.c[1], 'font-size': 11 * mpp, 'text-anchor': 'middle', 'dominant-baseline': 'central',
+          'font-weight': 700, fill: '#1c2430', stroke: '#fff', 'stroke-width': 3 * mpp, 'paint-order': 'stroke' }, svg);
+        s.textContent = t.k; s.style.pointerEvents = 'none';
+      }
+    }
+    return mpp;
+  }
+  function boxUm(ts, rand) {
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (const t of ts) for (const p of t.p) { x0 = Math.min(x0, p.s[0]); x1 = Math.max(x1, p.s[0]); y0 = Math.min(y0, -p.s[1]); y1 = Math.max(y1, -p.s[1]); }
+    const w = Math.max(x1 - x0, y1 - y0, 30) + 2 * rand, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    return [cx - w / 2, cy - w / 2, w, w];
+  }
+  const miniSvg = document.getElementById('mini');
+  miniSvg.addEventListener('click', () => uebersicht());
+  let kamPfeil = null;
+  function mini() {
+    if (!tisch) return;
+    const mpp = zeichneKarte(miniSvg, [tisch.c[0] - 35, -tisch.c[1] - 35, 70, 70], {});
+    kamPfeil = el('polygon', { fill: 'rgba(214,0,28,.22)', stroke: '#d6001c', 'stroke-width': 1.5 * mpp }, miniSvg);
+    miniKamera();
+  }
+  function miniKamera() {
+    if (!kamPfeil) return;
+    // Blickrichtung: Dreieck von der Kamera zum Zielpunkt (Kamera z = −Nord, passt direkt aufs SVG)
+    const cx = kam.position.x, cz = kam.position.z, tx = ctrl.target.x, tz = ctrl.target.z;
+    const dx = tx - cx, dz = tz - cz, l = Math.hypot(dx, dz) || 1, ux = dx / l, uz = dz / l, L = Math.min(Math.max(l, 8), 30), b = L * 0.45;
+    kamPfeil.setAttribute('points', [[cx, cz], [cx + ux * L - uz * b, cz + uz * L + ux * b], [cx + ux * L + uz * b, cz + uz * L - ux * b]].map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' '));
+  }
+  ctrl.addEventListener('change', miniKamera);
+
+  // ── Übersicht: Piste wählen → Fortschritt → Karte (Bereich antippen = näher) → Liste ──
+  const ueb = document.getElementById('ueb');
+  let zoomB = null;
+  document.getElementById('ubknopf').onclick = () => uebersicht();
+  function uebZu() { ueb.classList.remove('an'); }
+  function gruppen() {
+    const n = [...new Set(D.tische.filter(t => t.offen > 0).map(t => t.piste))];
+    const vorn = ['Piste B', 'Piste C', 'Piste D'];
+    return vorn.filter(x => n.includes(x)).concat(n.filter(x => !vorn.includes(x)).sort());
+  }
+  const VSKURZ = { sofort: 'sofort', piste: 'Piste', express: 'vordef./Express' };
+  function uebersicht() {
+    if (!auswahl) auswahl = gruppen()[0];
+    const r = reihe(), fertig = r.filter(t => tischStand(t) === 'fertig').length;
+    const naechster = r.find(t => tischStand(t) !== 'fertig');
+    const bereiche = [...new Set(r.map(t => t.b))];
+    if (zoomB !== null && !bereiche.includes(zoomB)) zoomB = null;
+    const g = gruppen(), haupt = g.filter(x => /^Piste [BCD]$/.test(x)), weitere = g.filter(x => !haupt.includes(x));
+    const knopf = x => {
+      const rr = reihe(x), f = rr.filter(t => tischStand(t) === 'fertig').length;
+      return '<button data-g="' + x + '"' + (x === auswahl ? ' class="an"' : '') + '>' + x + '<small>' + f + ' / ' + rr.length + ' Tische fertig</small></button>';
+    };
+    let h = '<div class="kopfz"><b>Welche Piste?</b>' + (tisch ? '<button id="uebzu">zurück zu Tisch ' + tisch.k + ' ›</button>' : '') + '</div>' +
+      '<div class="tabs">' + haupt.map(knopf).join('') + '</div>' +
+      (weitere.length ? '<div class="tabs" style="margin-top:6px;opacity:.8">' + weitere.map(knopf).join('') + '</div>' : '') +
+      '<div class="fort"><b>' + auswahl + ':</b> ' + fertig + ' von ' + r.length + ' Tischen fertig beurteilt' +
+      (auswahl === 'Piste B' ? ' (B_8 und Tische ohne Passstück-Bestellung; ab B_9 regulär nach Rückbau)' : '') + '</div>' +
+      '<div class="balken"><div style="width:' + (r.length ? 100 * fertig / r.length : 0) + '%"></div></div>' +
+      (naechster ? '<button id="weiter">▶ ' + (fertig ? 'Weiter mit' : 'Beginnen mit') + ' Tisch ' + naechster.k + ' (' + (r.indexOf(naechster) + 1) + '/' + r.length + ')</button>'
+                 : (r.length ? '<div class="fort" style="color:#2f9e44;font-weight:700">Alle Tische dieser Piste beurteilt.</div>' : '')) +
+      '<div class="ber"><button data-b="*"' + (zoomB === null ? ' class="an"' : '') + '>ganze Piste</button>' +
+      bereiche.map(b => {
+        const rb = r.filter(t => t.b === b), ok = rb.every(t => tischStand(t) === 'fertig');
+        return '<button data-b="' + b + '" class="' + (zoomB === b ? 'an' : '') + (ok ? ' ok' : '') + '">' + (b || 'ohne Bereich') + ' · ' +
+          rb.filter(t => tischStand(t) === 'fertig').length + '/' + rb.length + '</button>';
+      }).join('') + '</div>' +
+      '<svg id="karte"></svg>' +
+      '<div class="leg"><i style="background:#ffd400"></i>zu beurteilen <i style="background:#ffe8a3"></i>angefangen <i style="background:#2f9e44"></i>fertig ' +
+      '<i style="background:#cc5de8"></i>Passstück bestellt <i style="background:#a5d8ff"></i>regulär nach Rückbau <i style="background:#ced4da"></i>gebohrt · ' +
+      'rot umrandet = aktueller Tisch · rot gestrichelt = Pistenachse. Tisch antippen = 3D. Nummern erscheinen, wenn du oben einen Bereich wählst.</div>';
+    let gruppe;
+    for (const t of r) {
+      if (t.b !== gruppe) { gruppe = t.b; h += '<h3 data-b="' + gruppe + '">' + (gruppe || 'ohne Bereich') + ' ›</h3>'; }
+      const op = t.p.filter(offenP), ent = op.filter(p => E[p.id]).length, st = tischStand(t);
+      const vs = [...new Set(op.map(p => p.v).filter(Boolean))].map(v => VSKURZ[v]).join(', ');
+      h += '<div class="zeile' + (st === 'fertig' ? ' fertig' : '') + '" data-k="' + t.k + '"><span>' + (r.indexOf(t) + 1) + '. <b>Tisch ' + t.k + '</b>' +
+        (t === tisch ? ' ◀ hier' : '') + '</span><span class="r">' + ent + '/' + op.length + ' Pfähle · Vorschlag ' + (vs || '–') + '</span></div>';
+    }
+    ueb.innerHTML = h; ueb.classList.add('an');
+    ueb.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+      auswahl = b.dataset.g; zoomB = null; localStorage.setItem('pfahl_piste_auswahl', auswahl); uebersicht(); ueb.scrollTop = 0;
     });
+    ueb.querySelectorAll('.ber button, h3').forEach(b => b.onclick = () => { zoomB = b.dataset.b === '*' ? null : b.dataset.b; uebersicht(); document.getElementById('karte').scrollIntoView({ block: 'center' }); });
+    const zz = document.getElementById('uebzu'); if (zz) zz.onclick = uebZu;
+    const w = document.getElementById('weiter'); if (w) w.onclick = () => { uebZu(); waehle(naechster, true); };
+    ueb.querySelectorAll('.zeile').forEach(z => z.onclick = () => { uebZu(); waehle(D.tische.find(t => t.k === z.dataset.k), true); });
+    const inB = zoomB === null ? r : r.filter(t => t.b === zoomB);
+    const ziel = inB.length ? inB : D.tische.filter(t => t.piste === auswahl);
+    if (ziel.length) zeichneKarte(document.getElementById('karte'), boxUm(ziel, zoomB === null ? 15 : 10), { klick: true, nummern: true });
+    history.replaceState(null, '', '?piste=' + encodeURIComponent(auswahl));
   }
 
   // ── Start ──
@@ -335,16 +475,18 @@
       '<b style="color:#e8590c">orange vordefinieren/Expressbatch</b> · <b style="color:#9c36b5">violett Passstück schon bestellt</b> · <b style="color:#4dabf7">hellblau regulär nach Rückbau (Piste B ab B_9)</b> · grau gebohrt. ' +
       'Vorschlag (gestrichelter Knopf) aus heute − Urgelände am Pfahl: bis ±' + (D.piste_ab * 100).toFixed(0) + ' cm sofort bohren · bis +' + D.dick.toFixed(2) +
       ' m durch Piste · dicker = Expressbatch · tiefer als −' + (D.piste_ab * 100).toFixed(0) + ' cm (Abtrag) = vordefinieren. Die ' + D.dick.toFixed(2) + '-m-Grenze ist ein Vorschlag. ' +
-      'Nochmals tippen = Entscheid zurücknehmen. Höhen LN02. <a href="#" id="alle">Alle Tische zeigen</a>';
-    document.getElementById('alle').onclick = ev => { ev.preventDefault(); nurPiste = false; liste.classList.add('an'); listeZeigen(); };
+      'Nochmals tippen = Entscheid zurücknehmen. Höhen LN02. Kleine Karte links = wo du bist (rot = Blickrichtung), antippen = Übersicht.';
     groesse();
     const q = new URLSearchParams(location.search);
+    auswahl = q.get('piste') || localStorage.getItem('pfahl_piste_auswahl') || null;
+    if (auswahl && !gruppen().includes(auswahl)) auswahl = null;
     let t = q.get('tisch') && D.tische.find(x => x.k === q.get('tisch'));
     if (!t && q.get('e')) {
-      const e = +q.get('e') - D.e0, n = +q.get('n') - D.n1;
-      t = reihe().reduce((a, b) => Math.hypot(a.c[0] - e, a.c[1] - n) <= Math.hypot(b.c[0] - e, b.c[1] - n) ? a : b);
+      const e = +q.get('e') - D.e0, n = +q.get('n') - D.n1, kand = D.tische.filter(x => x.offen > 0);
+      t = kand.reduce((a, b) => Math.hypot(a.c[0] - e, a.c[1] - n) <= Math.hypot(b.c[0] - e, b.c[1] - n) ? a : b);
     }
-    await waehle(t || reihe()[0], true);
+    if (t) { if (!auswahl || t.piste !== auswahl) auswahl = t.offen > 0 ? t.piste : (auswahl || t.piste); await waehle(t, true); }
+    else uebersicht();
     (function loop() { requestAnimationFrame(loop); ctrl.update(); renderer.render(szene, kam); lr.render(szene, kam); })();
   })().catch(err => { lade.style.display = 'block'; lade.textContent = 'Fehler: ' + err.message; });
 })();
