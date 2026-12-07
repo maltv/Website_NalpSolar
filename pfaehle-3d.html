@@ -82,6 +82,11 @@
   #ueb .zeile .r { color: #5b6573; white-space: nowrap; }
   #ueb .zeile.fertig b { color: #2f9e44; }
   #vor.fertig { background: #2f9e44; color: #fff; }
+  .babox { background: #fff0f6; border: 1px solid #e64980; border-left: 5px solid #e64980; border-radius: 8px; padding: 7px 10px; margin-bottom: 7px;
+           font-size: 13.5px; line-height: 1.4; }
+  .babox b, .batag { color: #c2255c; }
+  .batag { font-weight: 700; white-space: nowrap; }
+  .lbl.ba { color: #ffdeeb; }
   #lade { position: fixed; top: 110px; left: 50%; transform: translateX(-50%); z-index: 15; background: rgba(28,36,48,.85); color: #fff; padding: 6px 12px;
           border-radius: 14px; font-size: 13px; display: none; }
   @media (min-width: 900px) {
@@ -107,7 +112,8 @@
 <div id="ueb"></div>
 <script>
 (function () {
-  const V = '2612072023';
+  const V = '2612072130';
+  const BAFARBE = '#e64980';   // BA Pfahlverlängerung (rosa)
   const FARBE = { offen: '#ffd400', sofort: '#1c7ed6', piste: '#1f9d55', express: '#e8590c', bestellt: '#9c36b5', regulaer: '#74c0fc', gebohrt: '#9aa3ad' };
   const WAHL = [['sofort', 'sofort bohren'], ['piste', 'durch Piste'], ['express', 'vordef./Express']];
   const offenP = p => (p.st === 'PLANNED' || p.st === 'STAKED') && !p.ps && !p.rg;
@@ -194,9 +200,11 @@
     return (E[p.id] && E[p.id].e) || 'offen';
   }
   function achse(p, t) { return [p.s[0] + t * p.u[0], p.s[1] + t * p.u[1], p.s[2] + t * p.u[2]]; }
-  function zylinder(a, b, r, farbe) {
+  function zylinder(a, b, r, farbe, deck) {
     const A = P3(...a), B = P3(...b), L = A.distanceTo(B);
-    const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, L, 10), new THREE.MeshBasicMaterial({ color: farbe }));
+    const mat = deck ? new THREE.MeshBasicMaterial({ color: farbe, transparent: true, opacity: deck, depthWrite: false, depthTest: false }) : new THREE.MeshBasicMaterial({ color: farbe });
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, L, 12), mat);
+    if (deck) m.renderOrder = 5;   // BA-Hülle durch das Gelände sichtbar (liegt grösstenteils im Boden)
     m.position.copy(A).add(B).multiplyScalar(0.5);
     m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize());
     return m;
@@ -215,6 +223,7 @@
     for (const t of nah) for (const p of t.p) {
       const z = zustand(p), eigen = t === tisch, dick = eigen ? (p.id === sel ? 0.09 : 0.06) : 0.035;
       pfahlGruppe.add(zylinder(achse(p, p.a[0]), achse(p, p.a[1]), dick, FARBE[z]));
+      if (t.ba) pfahlGruppe.add(zylinder(achse(p, 0), achse(p, t.ba.l), eigen ? 0.2 : 0.12, BAFARBE, eigen ? 0.45 : 0.25));
       if (eigen) {
         if (p.th !== null) pfahlGruppe.add(kugel(achse(p, p.th), 0.14, 0xffffff));
         if (p.tu !== null) pfahlGruppe.add(kugel(achse(p, p.tu), 0.14, 0x1e90ff));
@@ -223,7 +232,7 @@
     }
     for (const t of nah) {
       const top = Math.max(...t.p.map(p => achse(p, p.a[0])[2]));
-      pfahlGruppe.add(label(t.k, [t.c[0], t.c[1], top + 0.6], 'tn'));
+      pfahlGruppe.add(label(t.k + (t.ba ? ' · ' + t.ba.l.toFixed(1) + ' m' : ''), [t.c[0], t.c[1], top + 0.6], 'tn' + (t.ba ? ' ba' : '')));
     }
   }
 
@@ -259,9 +268,15 @@
   function zeigen() {
     const t = tisch;
     const r_ = reihe(), i_ = r_.indexOf(t);
-    document.getElementById('tname').innerHTML = 'Tisch ' + t.k + ' <small>· ' + (i_ >= 0 ? (i_ + 1) + '/' + r_.length + ' · ' : '') + (t.b || t.piste) + (t.ef ? ' · EF' : '') + '</small>';
+    document.getElementById('tname').innerHTML = 'Tisch ' + t.k + ' <small>· ' + (i_ >= 0 ? (i_ + 1) + '/' + r_.length + ' · ' : '') + (t.b || t.piste) + (t.ef ? ' · EF' : '') + (t.ba ? ' · <span class="batag">BA ' + t.ba.l.toFixed(1) + ' m</span>' : '') + '</small>';
     document.getElementById('vor').classList.toggle('fertig', tischStand(t) === 'fertig');
     const box_ = document.getElementById('pfaehle'); box_.innerHTML = '';
+    if (t.ba) {
+      const b = document.createElement('div'); b.className = 'babox';
+      b.innerHTML = '<b>' + D.ba.n + ' vom ' + D.ba.d + ':</b> alle 4 Pfähle dieses Tisches <b>' + t.ba.l.toFixed(2) + ' m</b> lang (Typ ' + t.ba.t + ', ' +
+        t.ba.b + ' gegenüber Typenplan 0289). Rosa Hülle im 3D = ' + t.ba.l.toFixed(1) + ' m ab Plan-Ansatz. Laut BA bohren «abschnittsweise und direkt nach dem Rückbau der Baupiste».';
+      box_.appendChild(b);
+    }
     for (const p of t.p) {
       const z = zustand(p), d = document.createElement('div');
       d.className = 'pf' + (p.id === sel ? ' sel' : '');
@@ -362,6 +377,7 @@
       const st = tischStand(t), arbeit = t.piste === auswahl && t.offen > 0, jetzt = t === tisch;
       const g = el('polygon', { points: pts(q), fill: TFARBE[st], stroke: jetzt ? '#d6001c' : arbeit ? '#1c2430' : '#9aa3ad',
         'stroke-width': (jetzt ? 3 : arbeit ? 1.2 : 0.5) * mpp, 'fill-opacity': arbeit || jetzt ? 1 : 0.55 }, svg);
+      if (t.ba && !jetzt) { g.setAttribute('stroke', BAFARBE); g.setAttribute('stroke-width', 2.4 * mpp); }
       if (opt.klick && arbeit) {
         g.style.cursor = 'pointer'; g.addEventListener('click', () => { uebZu(); waehle(t, true); });
         // grössere, unsichtbare Tippfläche (Handy)
@@ -426,7 +442,8 @@
       '<div class="tabs">' + haupt.map(knopf).join('') + '</div>' +
       (weitere.length ? '<div class="tabs" style="margin-top:6px;opacity:.8">' + weitere.map(knopf).join('') + '</div>' : '') +
       '<div class="fort"><b>' + auswahl + ':</b> ' + fertig + ' von ' + r.length + ' Tischen fertig beurteilt' +
-      (auswahl === 'Piste B' ? ' (B_8 und Tische ohne Passstück-Bestellung; ab B_9 regulär nach Rückbau)' : '') + '</div>' +
+      (auswahl === 'Piste B' ? ' (B_8 und Tische ohne Passstück-Bestellung; ab B_9 regulär nach Rückbau)' : '') +
+      (r.some(t => t.ba) ? '<br><span class="batag">' + r.filter(t => t.ba).length + ' davon mit ' + D.ba.n + ' (Pfähle 3.0 m, rosa)</span>' : '') + '</div>' +
       '<div class="balken"><div style="width:' + (r.length ? 100 * fertig / r.length : 0) + '%"></div></div>' +
       (naechster ? '<button id="weiter">▶ ' + (fertig ? 'Weiter mit' : 'Beginnen mit') + ' Tisch ' + naechster.k + ' (' + (r.indexOf(naechster) + 1) + '/' + r.length + ')</button>'
                  : (r.length ? '<div class="fort" style="color:#2f9e44;font-weight:700">Alle Tische dieser Piste beurteilt.</div>' : '')) +
@@ -438,7 +455,7 @@
       }).join('') + '</div>' +
       '<svg id="karte"></svg>' +
       '<div class="leg"><i style="background:#ffd400"></i>zu beurteilen <i style="background:#ffe8a3"></i>angefangen <i style="background:#2f9e44"></i>fertig ' +
-      '<i style="background:#cc5de8"></i>Passstück bestellt <i style="background:#a5d8ff"></i>regulär nach Rückbau <i style="background:#ced4da"></i>gebohrt · ' +
+      '<i style="background:#cc5de8"></i>Passstück bestellt <i style="background:#a5d8ff"></i>regulär nach Rückbau <i style="background:#ced4da"></i>gebohrt <i style="background:#fff;border:2px solid #e64980"></i>' + D.ba.n + ' Pfähle 3.0 m · ' +
       'rot umrandet = aktueller Tisch · rot gestrichelt = Pistenachse. Tisch antippen = 3D. Nummern erscheinen, wenn du oben einen Bereich wählst.</div>';
     let gruppe;
     for (const t of r) {
@@ -446,7 +463,7 @@
       const op = t.p.filter(offenP), ent = op.filter(p => E[p.id]).length, st = tischStand(t);
       const vs = [...new Set(op.map(p => p.v).filter(Boolean))].map(v => VSKURZ[v]).join(', ');
       h += '<div class="zeile' + (st === 'fertig' ? ' fertig' : '') + '" data-k="' + t.k + '"><span>' + (r.indexOf(t) + 1) + '. <b>Tisch ' + t.k + '</b>' +
-        (t === tisch ? ' ◀ hier' : '') + '</span><span class="r">' + ent + '/' + op.length + ' Pfähle · Vorschlag ' + (vs || '–') + '</span></div>';
+        (t.ba ? ' <span class="batag">BA ' + t.ba.l.toFixed(1) + ' m</span>' : '') + (t === tisch ? ' ◀ hier' : '') + '</span><span class="r">' + ent + '/' + op.length + ' Pfähle · Vorschlag ' + (vs || '–') + '</span></div>';
     }
     ueb.innerHTML = h; ueb.classList.add('an');
     ueb.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
@@ -474,7 +491,8 @@
       'Farben: <b style="color:#b38f00">gelb offen</b> · <b style="color:#1c7ed6">blau sofort bohren</b> · <b style="color:#1f9d55">grün durch Piste</b> · ' +
       '<b style="color:#e8590c">orange vordefinieren/Expressbatch</b> · <b style="color:#9c36b5">violett Passstück schon bestellt</b> · <b style="color:#4dabf7">hellblau regulär nach Rückbau (Piste B ab B_9)</b> · grau gebohrt. ' +
       'Vorschlag (gestrichelter Knopf) aus heute − Urgelände am Pfahl: bis ±' + (D.piste_ab * 100).toFixed(0) + ' cm sofort bohren · bis +' + D.dick.toFixed(2) +
-      ' m durch Piste · dicker = Expressbatch · tiefer als −' + (D.piste_ab * 100).toFixed(0) + ' cm (Abtrag) = vordefinieren. Die ' + D.dick.toFixed(2) + '-m-Grenze ist ein Vorschlag. ' +
+      ' m durch Piste · dicker = Expressbatch · tiefer als −' + (D.piste_ab * 100).toFixed(0) + ' cm (Abtrag) = vordefinieren. Die ' + D.dick.toFixed(2) + '-m-Grenze ist bestätigt (07.12.2026). ' +
+      '<b style="color:#c2255c">Rosa Hülle / rosa Rand = ' + D.ba.n + ' vom ' + D.ba.d + ' (Pfahlverlängerungen Baupiste C): alle 4 Pfähle 3.0 m.</b> ' +
       'Nochmals tippen = Entscheid zurücknehmen. Höhen LN02. Kleine Karte links = wo du bist (rot = Blickrichtung), antippen = Übersicht.';
     groesse();
     const q = new URLSearchParams(location.search);
