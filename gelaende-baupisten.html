@@ -23,6 +23,8 @@
   #kopf h1 { font-size: 16px; margin: 0; white-space: nowrap; }
   #kopf .stand { color: var(--grau); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #zurueck { color: var(--rot); text-decoration: none; font-weight: 600; white-space: nowrap; }
+  #zu3d { margin-left: auto; color: #fff; background: var(--dunkel); text-decoration: none; font-weight: 700; white-space: nowrap;
+          border-radius: 8px; padding: 6px 10px; font-size: 13px; }
   #karte { position: fixed; top: 46px; bottom: 0; left: 0; right: 0; background: #dfe3e8; }
   #modus { position: fixed; top: 56px; left: 50%; transform: translateX(-50%); z-index: 1100; display: flex;
            background: #fff; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.25); overflow: hidden; }
@@ -69,6 +71,7 @@
   <a id="zurueck" href="index.html">‹ Portal</a>
   <h1>Gelände Baupisten</h1>
   <span class="stand">Drohne 05.11.2026 · Urgelände swissALTI3D 0.5 m, Ausgabe 2023 · gebaut 07.12.2026</span>
+  <a id="zu3d" href="pfaehle-3d.html">3D Pfähle ›</a>
 </div>
 <div id="karte"></div>
 <div id="modus">
@@ -166,6 +169,11 @@ const D = {"pisten":[{"name":"Piste B","kurz":"B","art":"arbeitsstand","status":
       .then(s => new Response(s).arrayBuffer()).then(b => { H = new Int16Array(b); })
       .catch(e => { Hfehler = 'Höhen nicht geladen (' + e.message + ')'; });
   };
+  document.getElementById('zu3d').onclick = ev => {
+    ev.preventDefault();
+    const [e, n] = lv(map.getCenter());
+    location.href = 'pfaehle-3d.html?e=' + e.toFixed(1) + '&n=' + n.toFixed(1);
+  };
   function lv(ll) {
     const u = (ll.lng - D.poly.lon0) * 1e3, v = (ll.lat - D.poly.lat0) * 1e3, a = [1, u, v, u * u, u * v, v * v];
     const s = k => k.reduce((x, c, i) => x + c * a[i], 0);
@@ -187,7 +195,8 @@ const D = {"pisten":[{"name":"Piste B","kurz":"B","art":"arbeitsstand","status":
           t = '<table><tr><td>Heute (Drohne)</td><td class="z">' + (hh === null ? '– <span class="klein">(Tisch steht)</span>' : fmt(hh) + ' m') + '</td></tr>' +
               '<tr><td>Urgelände</td><td class="z">' + fmt(uu) + ' m</td></tr>' +
               (hh === null ? '' : '<tr><td>Differenz</td><td class="z">' + (hh - uu >= 0 ? '+' : '−') + fmt(Math.abs(hh - uu)) + ' m</td></tr>') +
-              '</table><div class="klein">LN02, Raster ' + M.d + ' m · E ' + Math.round(E) + ' / N ' + Math.round(N) + '</div>';
+              '</table><div class="klein">LN02, Raster ' + M.d + ' m · E ' + Math.round(E) + ' / N ' + Math.round(N) + '</div>' +
+              '<div style="margin-top:4px"><a href="pfaehle-3d.html?e=' + E.toFixed(1) + '&n=' + N.toFixed(1) + '">Pfähle hier in 3D ›</a></div>';
         }
       }
       L.popup().setLatLng(e.latlng).setContent(t).openOn(map);
