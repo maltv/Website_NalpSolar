@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-build_leitungen.py — alle Werkleitungs-IFC (PZ1/PZ2/PZ3) -> EIN 3D-Viewer-Layer.
+build_leitungen.py — alle Werkleitungs-IFC (PZ1 bis PZ5) -> EIN 3D-Viewer-Layer.
 
 Ersetzt tools/ifc-to-leitungen.js (brauchte npm + web-ifc). Liest die
 IFC4X3-Dateien von ILF direkt: die Rohre/Schaechte stecken als
@@ -39,7 +39,12 @@ QUELLEN = [
     (DBX + r"\FVPZ2\NalpSolar_51_M_0468_A2_TB-2026-PZ2-WL.ifc",  "PZ2"),
     (DBX + r"\FVPZ2\NalpSolar_51_M_0465_A1_TB-2026-PZ2-HRB.ifc", "PZ2"),
     (REPO + r"\uploads\ifc\NalpSolar_51_M_0472_A1_TB-2027-PZ3-HRB.ifc", "PZ3"),
-    (DBX + r"\FVPZ3\NalpSolar_51_M_0475_A1_TB-2027-PZ3-WL.ifc",  "PZ3"),
+    (DBX + r"\FVPZ3\NalpSolar_51_M_0475_A2_TB-2027-PZ3-WL.ifc",  "PZ3"),
+    # seit 18.12.2026: ILF-Versand Wieser 14.12. (PZ4) und 17.12.2026 (PZ5)
+    (DBX + r"\Strang F\NalpSolar_51_M_0479_A2_TB-2027-PZ4-HRB.ifc", "PZ4"),
+    (DBX + r"\FVPZ4\NalpSolar_51_M_0482_A1_TB-2027-PZ4-WL.ifc",  "PZ4"),
+    (DBX + r"\Strang G\NalpSolar_51_M_0499_A1_TB-2027-PZ5-HRB_261217.ifc", "PZ5"),
+    (DBX + r"\FVPZ5\NalpSolar_51_M_0447_A1_TB-2027-PZ5-WL.ifc",  "PZ5"),
 ]
 
 # Kategorie -> Farbe (RGB 0..1) + Legende. Muss zur Legende in viewer3d.html passen.

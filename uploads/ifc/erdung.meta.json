@@ -1,1 +1,1 @@
-{"color":[1.0,0.596,0.0],"vCount":12594,"fCount":24804,"labels":[]}
+{"color":[1.0,0.596,0.0],"vCount":31294,"fCount":60752,"labels":[],"teile":[{"q":"PZ1","quelle":"NalpSolar_51_M_0463_A1_TB-2026-PZ1-Erdung.ifc"},{"q":"PZ2","quelle":"PZ2_Feinverteilung_Erdung_Achsen.xml","linien":114,"laenge_m":944},{"q":"PZ3","quelle":"PZ3_Erdung_Achse.xml","linien":98,"laenge_m":663},{"q":"PZ4","quelle":"PZ4-2027-Erdung-Achse.xml","linien":120,"laenge_m":1244},{"q":"PZ5","quelle":"PZ5-2027-Erdung-Achse.xml","linien":31,"laenge_m":513}]}

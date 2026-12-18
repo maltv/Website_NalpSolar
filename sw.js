@@ -1,5 +1,5 @@
 'use strict';
-var CACHE = 'nalpsolar-v238';
+var CACHE = 'nalpsolar-v239';
 var PRECACHE = [
   './index.html',
   // Webapp-Manifest + Icons des Portals (22.09.2026, Tools\Portal_Icons_Bauen.py) und die
@@ -98,7 +98,7 @@ var PRECACHE = [
   './assets/js/three/OrbitControls.js',
   './assets/js/three/CSS2DRenderer.js',
   './uploads/terrain/terrain.json',
-  // Werkleitungen PZ1+PZ2+PZ3 in EINEM Layer (tools/build_leitungen.py);
+  // Werkleitungen PZ1 bis PZ5 in EINEM Layer (tools/build_leitungen.py);
   // loest werkleitungen.* + leitungen26.* ab (Victor 12.08.2026)
   './uploads/kabelblock.json',
   './uploads/ifc/leitungen.meta.json',

@@ -550,11 +550,11 @@ body.ar-mode { background:transparent!important; }
   <div class="tb-menu-h" style="margin-top:6px">Ebenen ein/aus</div>
   <button class="tb-btn active" id="btnTerrain" onclick="toggleTerrain()">🏔 Terrain</button>
   <button class="tb-btn active" id="btnSat"     onclick="toggleSat()">🛰 Satellit</button>
-  <button class="tb-btn active" id="btnLeit"    onclick="toggleLayer('leitungen')">🟩 Werkleitungen PZ1–PZ3</button>
-  <button class="tb-btn active" id="btnKabel"   onclick="toggleKabelblock()">🔵 Kabelblock C1–F1</button>
-  <button class="tb-btn active" id="btnPisteF"  onclick="togglePisteF()">🚧 Baupiste Strang F</button>
+  <button class="tb-btn active" id="btnLeit"    onclick="toggleLayer('leitungen')">🟩 Werkleitungen PZ1–PZ5</button>
+  <button class="tb-btn active" id="btnKabel"   onclick="toggleKabelblock()">🔵 Kabelblock C1–G2</button>
+  <button class="tb-btn active" id="btnPisteF"  onclick="togglePisteF()">🚧 Baupisten 2027 (PZ4, PZ5)</button>
   <button class="tb-btn" id="btnBohr"           onclick="toggleBohr()">⛏ Bohrpunkte – grün = gebohrt</button>
-  <button class="tb-btn active" id="btnErdung"  onclick="toggleLayer('erdung')">🟠 Erdung</button>
+  <button class="tb-btn active" id="btnErdung"  onclick="toggleLayer('erdung')">🟠 Erdung PZ1–PZ5</button>
   <button class="tb-btn active" id="btnTische"  onclick="toggleTische()">🟨 Modultische</button>
   <button class="tb-btn" id="btnAlp" onclick="toggleAlpstrasse()">🛣 Alpstrasse + Schacht D1</button>
   <button class="tb-btn" id="btnRb"  onclick="toggleRueckbau()">⛏ Rückbau Baupiste B3/B4</button>
@@ -823,8 +823,9 @@ var GRID   = 64;
 // EIN Werkleitungslayer für alle Planungszonen: der frühere Layer "WL 2025 (alt)"
 // war in Wahrheit die Feinverteilung PZ1 (NalpSolar_51_M_0460_A2_TB-2026-PZ1-WL)
 // und damit dieselbe Ebene wie "Leitungen 26/27" — auf Hinweis Victor 12.08.2026
-// zusammengelegt. Erzeugt von tools/build_leitungen.py (PZ1+PZ2+PZ3 inkl. der
-// neuen Feinverteilung PZ3, Plan 0475_A1 vom 12.08.2026).
+// zusammengelegt. Erzeugt von tools/build_leitungen.py (PZ1–PZ5; PZ4 und PZ5
+// seit 18.12.2026, ILF-Versand 14.12. und 17.12.). Erdung: PZ1 aus dem ILF-Modell,
+// PZ2–PZ5 aus den ILF-Achsen (Projekt-Skript Tools\Erdung_3D_Bauen.py).
 var IFC = [
   { slot:'leitungen', base:'uploads/ifc/leitungen', emissive:[0.05,0.05,0.05] },
   { slot:'erdung', base:'uploads/ifc/erdung',
@@ -2179,29 +2180,36 @@ function flashMsg(text){
 }
 
 /* ═══════════════════════════════════════════════════════════
-   BAUPISTE STRANG F (PZ4 2027) – Achse aus der ILF-LandXML
-   (Auftrag Victor 22.09.2026). Daten: uploads/baupiste_f.json,
-   gebaut von Tools\Baupiste_F_Karte_Bauen.py; Breite 3 m aus
-   Plan PL 0489 A1. Band + Achse liegen auf max(ILF-Höhe, Viewer-
+   BAUPISTEN 2027 (PZ4 Strang F, PZ5 Strang G) – Achsen aus den ILF-LandXML
+   (Auftrag Victor 22.09.2026, PZ4 V2 + PZ5 seit 18.12.2026). Daten:
+   uploads/baupisten_2027.json, gebaut von Tools\Baupiste_F_Karte_Bauen.py;
+   Breite 3 m (PZ4 Plan PL 0489 A1, PZ5 Modell 0498 A1). Band + Achse liegen auf max(ILF-Höhe, Viewer-
    Terrain) + 0.3 m, weil das 22-m-Raster des Viewers die Linie
    sonst stellenweise schluckt – die ILF-Höhen selbst stehen im
-   JSON. Direktlink: viewer3d.html#strangf
+   JSON. Direktlinks: viewer3d.html#strangf und #strangg
 ═══════════════════════════════════════════════════════════ */
-var pfGroup=null, pfAn=true, pfDaten=null, pfMitte=null;
+var pfGroup=null, pfAn=true, pfDaten=null, pfMitten={};
 
 async function ladePisteF(){
-  var r=await fetch('uploads/baupiste_f.json',{cache:'no-store'});
+  var r=await fetch('uploads/baupisten_2027.json',{cache:'no-store'});
   if(!r.ok) throw new Error('HTTP '+r.status);
   pfDaten=await r.json();
-  var a=pfDaten.achse||[]; if(a.length<2) throw new Error('keine Achse');
-  var halb=(pfDaten.breite_m||3)/2, LIFT=0.3;
+  if(!(pfDaten.pisten||[]).length) throw new Error('keine Achse');
+  pfGroup=new THREE.Group(); pfGroup.renderOrder=6;
+  pfDaten.pisten.forEach(zeichnePiste);
+  scene.add(pfGroup);
+  console.info('Baupisten 2027: '+pfDaten.pisten.length+' Achsen');
+}
+
+function zeichnePiste(piste){
+  var a=piste.achse||[]; if(a.length<2) return;
+  var halb=(piste.breite_m||3)/2, LIFT=0.3;
   // Szene-Punkte [x, y, z] mit Anhebung über das Viewer-Terrain
   var P=a.map(function(p){
     var x=p[0]-OE, z=-(p[1]-ON);
     var y=Math.max(p[2]-OZ, terraY(x,z))+LIFT;
     return new THREE.Vector3(x,y,z);
   });
-  pfGroup=new THREE.Group(); pfGroup.renderOrder=6;
   // Band: je Punkt links/rechts senkrecht zur Achse (in der Ebene), 3 m breit
   var pos=[], idx=[];
   for(var i=0;i<P.length;i++){
@@ -2222,28 +2230,26 @@ async function ladePisteF(){
     new THREE.MeshPhongMaterial({color:0xc25e00, emissive:0x3a1a00}));
   pfGroup.add(tube);
   // ein Schild in der Mitte
-  var m=P[Math.floor(P.length/2)]; pfMitte=m.clone();
+  var m=P[Math.floor(P.length/2)]; if(!pfMitten[piste.name]) pfMitten[piste.name]=m.clone();
   var div=document.createElement('div'); div.className='lbl lbl-pf';
-  div.textContent='🚧 Baupiste Strang F · max. 3 m · '+(pfDaten.laenge_m||'')+' m';
+  div.textContent='🚧 Baupiste '+piste.name+' · 3 m breit · '+Math.round(piste.laenge_m||0)+' m';
   var lbl=new THREE.CSS2DObject(div); lbl.position.set(m.x,m.y+3,m.z); pfGroup.add(lbl);
-  scene.add(pfGroup);
-  console.info('Baupiste Strang F: '+a.length+' Punkte, '+pfDaten.laenge_m+' m');
 }
 
 window.togglePisteF=function(){
-  if(!pfGroup){ flashMsg('⚠ Baupiste Strang F fehlt'); return; }
+  if(!pfGroup){ flashMsg('⚠ Baupisten 2027 fehlen'); return; }
   pfAn=!pfAn; pfGroup.visible=pfAn;
   var b=document.getElementById('btnPisteF'); if(b) b.classList.toggle('active',pfAn);
-  if(pfAn) flashMsg('🚧 Baupiste Strang F: '+pfDaten.laenge_m+' m, max. 3 m breit (PL 0489 A1, 21.09.2026)');
+  if(pfAn) flashMsg('🚧 Baupisten 2027: PZ4 und PZ5, 3 m breit (ILF Dezember 2026)');
 };
 
-/* viewer3d.html#strangf – hinfliegen */
-function flyToPisteF(){
-  if(!pfMitte) return;
+/* viewer3d.html#strangf / #strangg – hinfliegen */
+function flyToPisteF(name){
+  var pfMitte=pfMitten[name]; if(!pfMitte) return;
   controls.target.copy(pfMitte);
   camera.position.set(pfMitte.x+60, pfMitte.y+55, pfMitte.z+60);
   controls.update(); flyDone=true;
-  flashMsg('🚧 Baupiste Strang F (PZ4 2027) – ILF 21.09.2026');
+  flashMsg('🚧 Baupiste '+name+' 2027 – ILF Dezember 2026');
 }
 
 // Wasserleitung PZ4 (Baustellenanweisung NalpSolar_51_BA_0274_A1, 03.09.2026):
@@ -6746,8 +6752,9 @@ async function init(){
         setTimeout(function(){ try{ toggleAlpstrasse(); }catch(e){} }, 600);
       // viewer3d.html#strangf = zur Baupiste Strang F fliegen (vor #baupiste prüfen –
       // das Wort steckt sonst im Rückbau-Muster)
-      if(/strangf|pistef/i.test(location.hash))
-        setTimeout(function(){ try{ flyToPisteF(); }catch(e){} }, 800);
+      var pfZiel=/strangg/i.test(location.hash) ? 'Strang G' : (/strangf|pistef/i.test(location.hash) ? 'Strang F' : '');
+      if(pfZiel)
+        setTimeout(function(){ try{ flyToPisteF(pfZiel); }catch(e){} }, 800);
       // viewer3d.html#rueckbau = Rückbaumodell gleich einschalten
       else if(/rueckbau|rückbau|baupiste/i.test(location.hash))
         setTimeout(function(){ try{ toggleRueckbau(); }catch(e){} }, 600);
